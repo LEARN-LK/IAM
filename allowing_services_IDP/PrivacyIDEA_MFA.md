@@ -81,7 +81,7 @@ pi-manage admin add admin -e admin@YOUR-DOMAIN.ac.lk
 
 Check the version: `apt policy privacyidea | head -5`.
 
-## 3. Apache when privacyIDEA and the IdP share one server
+## 3. Apache when privacyIDEA and the IdP 
 
 Skip this section if privacyIDEA runs on its own server (then just follow section 4 on that server).
 
@@ -193,7 +193,9 @@ keytool -importcert -alias pi -file pi-ca.crt -cacerts -storepass changeit -nopr
 
 ## 5. Connect LDAP and enroll a token in privacyIDEA
 
-In the web UI (`https://pi.YOUR-DOMAIN.ac.lk[:9443]`), log in as the admin you created.
+In the web UI (`https://pi.YOUR-DOMAIN.ac.lk`), log in as the admin you created.
+
+Use (`https://pi.YOUR-DOMAIN.ac.lk[:9443]`) if you use IDP and privacyIDEA on same server
 
 ### 5.1 LDAP resolver
 
@@ -213,7 +215,7 @@ systemctl restart apache2
 - Loginname attribute: `uid` (must match the login name used on the IdP)
 - Search filter: `(&(uid=*)(objectClass=inetOrgPerson))`
 - UID type: `entryUUID` (`objectGUID` for Active Directory)
-- Attribute mapping: `{ "phone": "telephoneNumber", "mobile": "mobile", "email": "mail", "surname": "sn", "givenname": "givenName" }`
+- Attribute mapping: `{ "phone": "telephoneNumber", "mobile": "mobile", "email": "mail", "surname": "sn", "givenname": "givenName","commonname":"cn" }`
 
 Use **Test Connection**, then **Save**.
 
@@ -228,10 +230,16 @@ Use **Test Connection**, then **Save**.
 ### 5.4 Test the API directly
 
 ```bash
-curl -s -d "user=TESTUSER" -d "realm=learn" -d "pass=123456" https://pi.YOUR-DOMAIN.ac.lk:9443/validate/check
+curl -s -d "user=TESTUSER" -d "realm=learn" -d "pass=123456" https://pi.YOUR-DOMAIN.ac.lk/validate/check
 ```
 
 Replace `123456` with the current code. `"authentication": "ACCEPT"` and `"value": true` mean the token works. A code can be used only once. If the token has a PIN, type PIN followed by the code.
+
+if you have used single server for the implementation,
+
+```bash
+curl -s -d "user=TESTUSER" -d "realm=learn" -d "pass=123456" https://pi.YOUR-DOMAIN.ac.lk:9443/validate/check
+```
 
 ## 6. Configure the Shibboleth IdP
 
@@ -272,7 +280,7 @@ export JAVA_HOME=/usr/lib/jvm/java-17-amazon-corretto
 
 Without `--noCheck`, `plugin.sh` looks for `<file>.zip.asc` next to the zip and fails with `Could not find signature for distribution` when it is absent. A typo such as `--no-check` is treated as a file name and gives the same error.
 
-### 6.4 `conf/authn/privacyidea.properties`
+### 6.4 in `conf/authn/privacyidea.properties` modify
 
 ```properties
 privacyidea.server_url = https://pi.YOUR-DOMAIN.ac.lk:9443
