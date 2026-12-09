@@ -41,14 +41,6 @@ Login order (Shibboleth MFA flow): `authn/Password` (LDAP) first, then `authn/pr
 - A read-only LDAP bind account for privacyIDEA.
 - Ports: 443 (IdP), 9443 (privacyIDEA when on the same server) or 443 (separate server), 80 for certificate issuing.
 
-**b) LDAP certificate file name.** The guide uses `credentials/ldap_server.crt` (underscore). If the log shows `could not decode CertificateFile ... ldap-server.crt` (hyphen), make the file name in the configuration and on disk match:
-
-```bash
-grep -rn "ldap[-_]server.crt" /opt/shibboleth-idp/conf/
-ls -l /opt/shibboleth-idp/credentials/ | grep -i ldap
-```
-
-After either fix: `systemctl restart jetty-idp` and check `logs/idp-process.log` for `ERROR` lines.
 
 ## 2. Install privacyIDEA on Ubuntu 24.04
 
