@@ -41,17 +41,6 @@ Login order (Shibboleth MFA flow): `authn/Password` (LDAP) first, then `authn/pr
 - A read-only LDAP bind account for privacyIDEA.
 - Ports: 443 (IdP), 9443 (privacyIDEA when on the same server) or 443 (separate server), 80 for certificate issuing.
 
-### 1.1 Check the base IdP guide for these two known problems
-
-**a) Persistent ID data source name.** Section 6.3 of the base guide defines the data source as `MyDataSource` in `global.xml`, but the persistent ID bean in `saml-nameid.xml` refers to `idp.JDBC.PersistentDataSource`. The IdP then fails to load `NameIdentifierGenerationService` (`No bean named 'idp.JDBC.PersistentDataSource' available`). Fix:
-
-```bash
-cd /opt/shibboleth-idp
-grep -n "dataSource-ref" conf/saml-nameid.xml
-sed -i 's/idp\.JDBC\.PersistentDataSource/MyDataSource/' conf/saml-nameid.xml
-grep -n 'id="MyDataSource"' conf/global.xml
-```
-
 **b) LDAP certificate file name.** The guide uses `credentials/ldap_server.crt` (underscore). If the log shows `could not decode CertificateFile ... ldap-server.crt` (hyphen), make the file name in the configuration and on disk match:
 
 ```bash
